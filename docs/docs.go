@@ -422,6 +422,28 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/users/detail": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get the current user, fetched from the User service via DetailV1.",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_go-web-services_go-gateway-template_internal_dto.UserDTO"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/users/me": {
             "get": {
                 "consumes": [

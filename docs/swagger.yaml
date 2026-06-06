@@ -545,6 +545,20 @@ paths:
       summary: Track an analytics event
       tags:
       - Events
+  /v1/users/detail:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_go-web-services_go-gateway-template_internal_dto.UserDTO'
+      summary: Get the current user, fetched from the User service via DetailV1.
+      tags:
+      - Users
   /v1/users/me:
     get:
       consumes:

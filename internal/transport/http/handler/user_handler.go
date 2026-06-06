@@ -20,6 +20,7 @@ import (
 
 type UserHandler interface {
 	GetCurrentUserV1(c *gin.Context)
+	GetUserDetailV1(c *gin.Context)
 	UpdateUserV1(c *gin.Context)
 	ListAuthProvidersV1(c *gin.Context)
 }
@@ -75,6 +76,54 @@ func (h *userHandler) GetCurrentUserV1(c *gin.Context) {
 		CreatedAt:   userInfo.CreatedAt,
 		Status:      userInfo.Status,
 		HasPassword: userInfo.HasPassword,
+	}
+	c.JSON(http.StatusOK, response)
+}
+
+// GetUserDetailV1
+// @Summary Get the current user, fetched from the User service via DetailV1.
+// @Tags Users
+// @Accept json
+// @Produce json
+// @Success 200 {object} dto.UserDTO
+// @Router /v1/users/detail [post]
+func (h *userHandler) GetUserDetailV1(c *gin.Context) {
+	userID, exists := c.Get(authConstants.AuthUserIDContextKey)
+	if !exists {
+		_ = c.Error(platformError.ErrUnauthorized)
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		h.log.Error("Failed to cast user ID to string")
+		_ = c.Error(platformError.ErrInternalServerError)
+		return
+	}
+
+	// The Gateway does not own user data, so it asks the User service.
+	// This one call is the whole point: it reads like a repository call.
+	result, err := h.userAPIClient.DetailV1(c, authClientDTO.UserDetailInputDTO{ID: userIDStr})
+	if err != nil {
+		h.log.Error("Failed to get user detail: ", err)
+
+		var baseErr *platformError.BaseError
+		if errors.As(err, &baseErr) && baseErr.Code == platformConsts.EntityNotFound {
+			_ = c.Error(platformError.ErrEntityNotFound)
+			return
+		}
+
+		_ = c.Error(err)
+		return
+	}
+
+	response := dto.UserDTO{
+		ID:          result.User.ID,
+		Email:       result.User.Email,
+		Username:    result.User.Username,
+		CreatedAt:   result.User.CreatedAt,
+		Status:      result.User.Status,
+		HasPassword: result.User.HasPassword,
 	}
 	c.JSON(http.StatusOK, response)
 }

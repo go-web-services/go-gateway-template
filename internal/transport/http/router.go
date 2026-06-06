@@ -66,6 +66,11 @@ func SetupRouter(
 				middleware.AuthMiddleware(log),
 				userHandler.GetCurrentUserV1,
 			)
+			users.POST("/detail",
+				middleware.UserInfoMiddleware(log, userAuthAPIClient),
+				middleware.AuthMiddleware(log),
+				userHandler.GetUserDetailV1,
+			)
 			users.POST("/update",
 				middleware.UserInfoMiddleware(log, userAuthAPIClient),
 				middleware.AuthMiddleware(log),
